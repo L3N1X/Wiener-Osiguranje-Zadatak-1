@@ -20,6 +20,10 @@ namespace WienerInsurance.Application.Models
         [RegularExpression("^[0-9]{20}$", ErrorMessage = "Partner number must contain exactly 20 digits")]
         public string? PartnerNumber { get; set; }
 
+        [Required(ErrorMessage = "External code is required")]
+        [RegularExpression("^[0-9]{10,20}$", ErrorMessage = "External code must contain 10 to 20 digits")]
+        public string? ExternalCode { get; set; }
+
         [Required(ErrorMessage = "Croatian PIN (OIB) is required")]
         [ValidateCroatianPin]
         public string? CroatianPIN { get; set; }

@@ -14,6 +14,7 @@ namespace WienerInsurance.Application.Services
                 FirstName = createPartnerModel.FirstName!,
                 LastName = createPartnerModel.LastName!,
                 Address = createPartnerModel.Address,
+                ExternalCode = createPartnerModel.ExternalCode!,
                 PartnerNumber = createPartnerModel.PartnerNumber!,
                 CroatianPIN = createPartnerModel.CroatianPIN!,
                 PartnerTypeId = createPartnerModel.PartnerTypeId!,

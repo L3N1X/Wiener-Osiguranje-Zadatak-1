@@ -46,6 +46,12 @@
         </div>
 
         <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">External code *</label>
+            <InputText @bind-Value="Model.ExternalCode" class="form-control" maxlength="20" placeholder="Enter external code" />
+            <ValidationMessage For="@(() => Model.ExternalCode)" class="text-danger" />
+        </div>
+
+        <div class="col-12 col-md-4 mb-3">
             <label class="form-label">Partner Type</label>
             <InputSelect @bind-Value="Model.PartnerTypeId" class="form-select">
                 <option value="@PartnerTypeId.Legal">@PartnerTypeId.ToString(PartnerTypeId.Legal)</option>
@@ -68,18 +74,18 @@
         <InputRadioGroup @bind-Value="Model.Gender" class="d-block">
 
             <div class="form-check">
-                <InputRadio Value="@("M")" class="form-check-input" id="genderM" />
-                <label for="genderM" class="form-check-label">M</label>
+                <InputRadio Value="@(Gender.Male)" class="form-check-input" id="genderM" />
+                <label for="genderM" class="form-check-label">@Gender.Male</label>
             </div>
 
             <div class="form-check">
-                <InputRadio Value="@("F")" class="form-check-input" id="genderF" />
-                <label for="genderF" class="form-check-label">F</label>
+                <InputRadio Value="@(Gender.Female)" class="form-check-input" id="genderF" />
+                <label for="genderF" class="form-check-label">@Gender.Female</label>
             </div>
 
             <div class="form-check">
-                <InputRadio Value="@("N")" class="form-check-input" id="genderN" />
-                <label for="genderN" class="form-check-label">N</label>
+                <InputRadio Value="@(Gender.Undefined)" class="form-check-input" id="genderN" />
+                <label for="genderN" class="form-check-label">@Gender.Undefined</label>
             </div>
 
         </InputRadioGroup>
