@@ -1,0 +1,71 @@
+﻿@inject PartnerQueries PartnerQueries
+
+<div class=" modal fade @(IsShown ? "show d-block" : "d-none")" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Partner details</h5>
+                <button @onclick="Hide" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group list-group-flush">
+                    @if (PartnerDetails is not null)
+                    {
+                        <li class="list-group-item"><b>Full name: </b>@PartnerDetails.FullName</li>
+                        @if (!string.IsNullOrEmpty(PartnerDetails.Address))
+                        {
+                            <li class="list-group-item"><b>Address: </b>@PartnerDetails.Address</li>
+                        }
+                        <li class="list-group-item"><b>Partner number: </b>@PartnerDetails.PartnerNumber</li>
+                        <li class="list-group-item"><b>Croatian PIN: </b>@PartnerDetails.CroatianPIN</li>
+                        <li class="list-group-item"><b>Partner type:</b> @Domain.Types.PartnerTypeId.ToString(PartnerDetails.PartnerTypeId)</li>
+                        <li class="list-group-item"><b>Created by: </b>@PartnerDetails.CreateByUser, @PartnerDetails.CreatedAtUTC.ToShortDateString()</li>
+                        <li class="list-group-item"><b>Locality:</b> @(PartnerDetails.IsForeign ? "Foreign" : "Local")</li>
+                        <li class="list-group-item"><b>External code: </b>@PartnerDetails.ExternalCode</li>
+                        <li class="list-group-item"><b>Gender: </b>@PartnerDetails.Gender</li>
+                        <li class="list-group-item"><b>Total policies: </b>@PartnerDetails.TotalPolicyCount</li>
+                        <li class="list-group-item"><b>Total policy amount: </b>@PartnerDetails.TotalPolicyAmount.ToString("C")</li>
+                    }
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button @onclick="Hide" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    public bool IsShown { get; set; }
+
+    [Parameter]
+    public int? PartnerId { get; set; }
+
+    PartnerDetailsDTO? PartnerDetails { get; set; }
+
+    public async void Show(int partnerId)
+    {
+        IsShown = true;
+        await SetPartnerDetails(partnerId);
+        StateHasChanged();
+    }
+
+    public void Hide()
+    {
+        IsShown = false;
+        ClearPartnerDetails();
+    }
+
+    async Task SetPartnerDetails(int partnerId)
+    {
+        PartnerId = partnerId;
+        PartnerDetails = await PartnerQueries.GetPartnerDetailsAsync(partnerId);
+    }
+
+    void ClearPartnerDetails()
+    {
+        PartnerDetails = null;
+        PartnerId = null;
+    }
+}

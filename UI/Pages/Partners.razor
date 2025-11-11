@@ -1,0 +1,91 @@
+﻿@page "/"
+@page "/{highlight:int}"
+@rendermode InteractiveServer
+@using WienerInsurance.Application.Models
+
+@inject PartnerQueries PartnerQueries
+
+<PageTitle>Insurance partners</PageTitle>
+
+<div class="w-100 d-flex align-items-center">
+    <h1 class="mb-0">Insurance partners</h1>
+    <a class="btn btn-primary ms-auto" href="/Partners/Add">+ Add Partner</a>
+</div>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th scope="col">Full Name</th>
+            <th scope="col">Partner Number</th>
+            <th scope="col">Croatian PIN</th>
+            <th scope="col">Partner type</th>
+            <th scope="col">Create date (UTC+0)</th>
+            <th scope="col">Locality</th>
+            <th scope="col">Gender</th>
+            <th scope="col">Total Policies</th>
+            <th scope="col">Total Amount</th>
+            <th scope="col"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var partner in AllPartners)
+        {
+            <tr class="@(Highlight == partner.PartnerId ? "table-primary" : string.Empty)" @onclick="() => SelectPartner(partner)">
+                <th scope="row">
+                    @if (partner.TotalPolicyCount > 5 || partner.TotalPolicyAmount > 5000m)
+                    {
+                        <b>*</b>
+                    }
+                    @partner.FullName
+                </th>
+                <td>@partner.PartnerNumber</td>
+                <td>@partner.CroatianPIN</td>
+                <td>@Domain.Types.PartnerTypeId.ToString(partner.PartnerTypeId)</td>
+                <td>@partner.CreatedAtUTC.ToShortDateString()</td>
+                <td>@(partner.IsForeign ? "Foreign" : "Local")</td>
+                <td>@partner.Gender</td>
+                <td>@partner.TotalPolicyCount</td>
+                <td>@partner.TotalPolicyAmount.ToString("C")</td>
+                <td><button @onclick:stopPropagation="true" @onclick="() => AddPolicy(partner)" class="btn btn-sm btn-outline-dark" type="button">+ Policy</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<PartnerDetailsModal @ref="ModalPartnerDetailsRef" />
+<AddPolicyModal @ref="AddPolicyModalRef" OnPolicyCreated="PolicyCreatedHandler" />
+
+@code {
+
+    [Parameter]
+    public int? Highlight { get; set; }
+
+    PartnerDetailsModal ModalPartnerDetailsRef { get; set; } = default!;
+    AddPolicyModal AddPolicyModalRef { get; set; } = default!;
+
+    IEnumerable<PartnerDTO> AllPartners { get; set; } = [];
+
+    void SelectPartner(PartnerDTO partner)
+        => ModalPartnerDetailsRef.Show(partner.PartnerId);
+
+    void AddPolicy(PartnerDTO partner)
+        => AddPolicyModalRef.Show(partner.FullName, partner.PartnerId);
+
+    async Task InitializePartners()
+    {
+        AllPartners = await PartnerQueries.GetPartnersAsync();
+        StateHasChanged();
+    }
+
+    private async Task PolicyCreatedHandler(int policyId)
+        => await InitializePartners();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitializePartners();
+        }
+    }
+
+}

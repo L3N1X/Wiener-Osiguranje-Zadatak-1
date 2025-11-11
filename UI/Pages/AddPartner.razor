@@ -1,0 +1,112 @@
+﻿@page "/Partners/Add"
+@rendermode InteractiveServer
+@using Domain.Types
+
+@inject IConfiguration Config
+@inject IPartnerService PartnerService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Add new partner</PageTitle>
+
+<h1>Add new insurance partner</h1>
+
+
+<EditForm Model="Model" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="row">
+        <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">First Name *</label>
+            <InputText @bind-Value="Model.FirstName" class="form-control" maxlength="255" placeholder="Enter first name" />
+            <ValidationMessage For="@(() => Model.FirstName)" class="text-danger" />
+        </div>
+
+        <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">Last Name *</label>
+            <InputText @bind-Value="Model.LastName" class="form-control" maxlength="255" placeholder="Enter last name" />
+            <ValidationMessage For="@(() => Model.LastName)" class="text-danger" />
+        </div>
+
+        <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">Address</label>
+            <InputText @bind-Value="Model.Address" class="form-control" maxlength="512" placeholder="Enter address"/>
+            <ValidationMessage For="@(() => Model.Address)" class="text-danger" />
+        </div>
+
+        <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">Partner Number *</label>
+            <InputText @bind-Value="Model.PartnerNumber" class="form-control" maxlength="20" placeholder="Enter partner number" />
+            <ValidationMessage For="@(() => Model.PartnerNumber)" class="text-danger" />
+        </div>
+
+        <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">Croatian PIN (OIB) *</label>
+            <InputText @bind-Value="Model.CroatianPIN" class="form-control" maxlength="11" placeholder="Enter Croatian PIN" />
+            <ValidationMessage For="@(() => Model.CroatianPIN)" class="text-danger" />
+        </div>
+
+        <div class="col-12 col-md-4 mb-3">
+            <label class="form-label">Partner Type</label>
+            <InputSelect @bind-Value="Model.PartnerTypeId" class="form-select">
+                <option value="@PartnerTypeId.Legal">@PartnerTypeId.ToString(PartnerTypeId.Legal)</option>
+                <option value="@PartnerTypeId.Personal">@PartnerTypeId.ToString(PartnerTypeId.Personal)</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => Model.PartnerTypeId)" class="text-danger" />
+        </div>
+    </div>
+
+
+    <div class="form-check mb-3">
+        <InputCheckbox @bind-Value="Model.IsForeign" class="form-check-input" id="isForeignCheck" />
+        <label for="isForeignCheck" class="form-check-label">Is Foreign Partner</label>
+        <ValidationMessage For="@(() => Model.IsForeign)" class="text-danger" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Gender *</label>
+
+        <InputRadioGroup @bind-Value="Model.Gender" class="d-block">
+
+            <div class="form-check">
+                <InputRadio Value="@("M")" class="form-check-input" id="genderM" />
+                <label for="genderM" class="form-check-label">M</label>
+            </div>
+
+            <div class="form-check">
+                <InputRadio Value="@("F")" class="form-check-input" id="genderF" />
+                <label for="genderF" class="form-check-label">F</label>
+            </div>
+
+            <div class="form-check">
+                <InputRadio Value="@("N")" class="form-check-input" id="genderN" />
+                <label for="genderN" class="form-check-label">N</label>
+            </div>
+
+        </InputRadioGroup>
+
+        <ValidationMessage For="@(() => Model.Gender)" class="text-danger" />
+    </div>
+
+    <div class="w-100 d-flex align-items-center">
+        <button type="submit" class="btn btn-primary ms-auto">Add new insurance partner</button>
+    </div>
+</EditForm>
+
+
+
+@code {
+
+    CreatePartnerModel Model { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        Model.CreateByUser = Config["DebugUser"];
+        base.OnInitialized();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var newPartnerId = await PartnerService.CreatePartnerAsync(Model);
+        NavigationManager.NavigateTo($"/{newPartnerId}");
+    }
+}

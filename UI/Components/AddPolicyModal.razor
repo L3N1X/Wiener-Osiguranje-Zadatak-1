@@ -1,0 +1,70 @@
+﻿@inject IPolicyService PolicyService
+
+<EditForm Model="Model" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <div class=" modal fade @(IsShown ? "show d-block" : "d-none")" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">New insurance policy for @PartnerFullName</h5>
+                    <button @onclick="Hide" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Policy number *</label>
+                        <InputText @bind-Value="Model.PolicyNumber" class="form-control" maxlength="15" placeholder="Enter policy number" />
+                        <ValidationMessage For="@(() => Model.PolicyNumber)" class="text-danger" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Policy amount (EUR) *</label>
+                        <InputNumber @bind-Value="Model.PolicyAmount" class="form-control" placeholder="Enter policy amount" />
+                        <ValidationMessage For="@(() => Model.PolicyAmount)" class="text-danger" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Add</button>
+                    <button @onclick="Hide" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+
+
+@code {
+
+    public bool IsShown { get; set; }
+
+    string? PartnerFullName { get; set; }
+
+    AddPolicyModel Model { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<int> OnPolicyCreated { get; set; }
+
+    public void Show(string partnerFullName, int partnerId)
+    {
+        IsShown = true;
+        InitializeModel(partnerFullName, partnerId);
+        StateHasChanged();
+    }
+
+    public void Hide()
+      => IsShown = false;
+
+    void InitializeModel(string partnerFullName, int partnerId)
+    {
+        Model = new();
+        Model.PartnerId = partnerId;
+        PartnerFullName = partnerFullName;
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var newPolicyId = await PolicyService.CreatePolicyAsync(Model);
+        Hide();
+        await OnPolicyCreated.InvokeAsync(newPolicyId);
+    }
+}
